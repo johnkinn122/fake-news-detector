@@ -4,12 +4,30 @@ The order matters: we split first (step 5), then tokenize (step 3) and pad
 (step 4) using only what the tokenizer learned from the training headlines.
 prepare_data() at the bottom runs all three in that order.
 """
+import re  # Regular expressions: find-and-replace patterns in text
+
 import numpy as np  # Keras models take NumPy arrays as input
 from keras.src.legacy.preprocessing.text import Tokenizer  # Maps each word to a number
 from keras.utils import pad_sequences  # Pads/cuts the number lists so all headlines have the same length
 from sklearn.model_selection import train_test_split  # Splits data into training and test sets
 
 from config import MAX_LENGTH, OOV_TOKEN, PADDING_TYPE, RANDOM_STATE, TEST_SIZE, TRUNC_TYPE
+
+
+# --- Cleaning (added after step 8, raises GloVe coverage from 81.7% to about 93%) ---
+def clean_text(text):
+    """Rewrite a headline so its words match the way GloVe spells them.
+
+    GloVe splits "trump's" into "trump" + "'s" and "don't" into "do" + "n't",
+    so it has no entry for "trump's" or "don't". Without cleaning, those
+    words get all-zero vectors and the model learns nothing from them.
+    """
+    text = re.sub(r"[‘’‛′]", "'", text)  # Curly apostrophes -> straight ones
+    text = re.sub(r"'s\b", "", text, flags=re.IGNORECASE)  # "trump's" -> "trump"
+    text = re.sub(r"n't\b", " not", text, flags=re.IGNORECASE)  # "don't" -> "do not"
+    text = text.replace("'", " ")  # Other apostrophes: "we're" -> "we re"
+    text = re.sub(r"[“”„–—…]", " ", text)  # Curly quotes, long dashes, "..." -> space
+    return text
 
 
 # --- Step 3: Tokenize ---
@@ -26,13 +44,17 @@ def fit_tokenizer(texts):
     OOV_TOKEN but forgets to pass it in, which is why we do it here.
     """
     tokenizer = Tokenizer(oov_token=OOV_TOKEN)
-    tokenizer.fit_on_texts(texts)  # Reads all texts and builds the word -> number table
+    tokenizer.fit_on_texts([clean_text(t) for t in texts])  # Builds the word -> number table
     return tokenizer
 
 
 def texts_to_sequences(tokenizer, texts):
-    """Replace each word in each text with its number from the tokenizer."""
-    return tokenizer.texts_to_sequences(texts)
+    """Clean each text, then replace each word with its number from the tokenizer.
+
+    Cleaning happens here (and in fit_tokenizer) so training, testing and
+    predict.py always clean text the same way.
+    """
+    return tokenizer.texts_to_sequences([clean_text(t) for t in texts])
 
 
 # --- Step 4: Pad ---

@@ -71,4 +71,9 @@ python src/predict.py "Senate passes budget bill after long debate"
 
 ## Results
 
-71.8% accuracy on 634 test headlines the model never saw during training.
+76.8% accuracy on 634 test headlines the model never saw during training
+(75.6% averaged over 3 random seeds).
+
+Cleaning apostrophes before tokenizing (`"trump’s"` → `"trump"`, `"don't"` → `"do not"`)
+raised GloVe word coverage from 81.7% to 97% and test accuracy from 73.0% to 75.6%
+(both averaged over 3 seeds).

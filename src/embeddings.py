@@ -37,8 +37,9 @@ def build_embedding_matrix(word_index, embeddings_index):
     Row i holds the vector of the word the tokenizer numbered i, so the
     model's Embedding layer can look up "word number -> vector" by row.
     - Row 0 is padding and stays all zeros.
-    - Words GloVe doesn't know (rare names, typos, words with curly
-      apostrophes like "hillary’s") also stay all zeros.
+    - Words GloVe doesn't know (rare names, typos, site names like
+      "truthfeed") also stay all zeros. clean_text() in text_processing.py
+      fixes apostrophes first, so about 97% of our words are found.
 
     Returns the matrix, shape (vocabulary size + 1, EMBEDDING_DIM), and how
     many of our words were found in GloVe.
