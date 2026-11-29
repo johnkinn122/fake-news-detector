@@ -72,8 +72,9 @@ def pad(sequences):
     A neural network takes input of a fixed shape, so all headlines must be
     the same length:
     - Shorter ones get 0s added at the end (padding="post").
-    - Longer ones are cut at the end (truncating="post"). With MAX_LENGTH = 54
-      no headline in our data is cut, but a longer new headline could be.
+    - Longer ones are cut at the end (truncating="post"). Headlines alone are
+      at most 54 words, so none are cut. With article text (MAX_LENGTH = 500),
+      more than half of the articles are cut, keeping their first 500 words.
 
     The tutorial leaves out maxlen, which pads to the longest headline in
     whatever list it's given. That length can change between datasets and
@@ -187,16 +188,16 @@ if __name__ == "__main__":
     # Step 4 demo: every headline becomes exactly MAX_LENGTH numbers
     padded = pad(sequences)
     print(f"\nPadded shape: {padded.shape} (headlines, numbers per headline)")
-    print(f"{titles[2]!r}\n -> {padded[2].tolist()}")
+    print(f"{titles[2]!r}\n -> {padded[2][:15].tolist()} ... ({MAX_LENGTH} numbers in total)")
 
-    # A headline longer than MAX_LENGTH is cut to fit
-    long_headline = " ".join(["news"] * 60)
-    print(f"\n60-word headline -> {pad(texts_to_sequences(tokenizer, [long_headline])).shape[1]} numbers after padding")
+    # An input longer than MAX_LENGTH is cut to fit
+    too_long = " ".join(["news"] * (MAX_LENGTH + 10))
+    print(f"\n{MAX_LENGTH + 10}-word input -> {pad(texts_to_sequences(tokenizer, [too_long])).shape[1]} numbers after padding")
 
     # Step 5: the real pipeline (split first, tokenizer learns from training headlines only)
     X_train, X_test, y_train, y_test, train_tokenizer = prepare_data(data)
-    print(f"\nTraining set: {X_train.shape[0]} headlines, test set: {X_test.shape[0]} headlines")
+    print(f"\nTraining set: {X_train.shape[0]} articles, test set: {X_test.shape[0]} articles")
     print(f"REAL share -> training: {y_train.mean():.1%}, test: {y_test.mean():.1%}")
-    print(f"Vocabulary learned from training headlines only: {len(train_tokenizer.word_index) + 1}")
+    print(f"Vocabulary learned from the training set only: {len(train_tokenizer.word_index) + 1}")
     oov_share = (X_test == 1).sum() / (X_test > 0).sum()
     print(f"Test-set words the tokenizer never saw (became <OOV>): {oov_share:.1%}")

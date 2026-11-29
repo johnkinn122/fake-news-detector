@@ -39,9 +39,14 @@ src/
 
 ## Installation
 
+Requires Python 3.14. Install the exact library versions the project was tested with:
+
 ```bash
-pip install numpy pandas tensorflow scikit-learn
+pip install -r requirements.txt
 ```
+
+The code uses Keras's legacy `Tokenizer` (`keras.src.legacy`), which is not part of
+Keras's public API and may change in other versions, so the versions are pinned.
 
 ## Data
 
@@ -94,6 +99,15 @@ The saved model (seed 42) scores 90.5%; single runs range from about 90% to 93%.
 - **Apostrophe cleaning** (`"trump’s"` → `"trump"`, `"don't"` → `"do not"`) lets GloVe
   recognise more words: headline vocabulary coverage rose from 81.7% to 97%.
 - **Article text** adds the biggest gain. The tutorial loads the text but only uses headlines.
+
+Changes tried on the final model that did **not** clearly help, so they were not kept
+(same 3 seeds):
+
+| Change | Test accuracy |
+|---|---|
+| Padding at the start instead of the end | 92.0% |
+| Padding and cutting at the start (loses the headline) | 89.7% |
+| Trainable GloVe embeddings (twice the training time) | 92.9% (within noise) |
 
 **Limitations:** the dataset is US political news from around 2016, so the model
 learns the style of that era's fake and real outlets. It does not check facts.
