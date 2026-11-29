@@ -25,3 +25,17 @@ Language Processing (NLP).
 ```bash
 pip install numpy pandas tensorflow scikit-learn
 ```
+
+## Dataset
+
+The dataset is not stored in this repository. Download
+[news.csv](https://media.geeksforgeeks.org/wp-content/uploads/20250319152540940977/news.csv)
+and save it as `data/news_full.csv`.
+
+## Usage
+
+Run from the project root:
+
+```bash
+python src/train.py
+```

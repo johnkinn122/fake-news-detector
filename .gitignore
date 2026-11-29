@@ -1,0 +1,12 @@
+# Python cache
+__pycache__/
+*.pyc
+
+# Virtual environment (installed libraries, recreated with pip install)
+.venv/
+
+# Large data files: the dataset and GloVe vectors are downloaded, not committed
+data/
+
+# Trained models (recreated by running src/train.py)
+models/
