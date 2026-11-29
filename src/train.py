@@ -4,6 +4,7 @@ Run it from the project root with:  python src/train.py
 Each step lives in its own file; this script just calls them in order.
 """
 from data_loader import load_data
+from embeddings import build_embedding_matrix, load_glove
 from text_processing import prepare_data
 
 # Steps 1-2: load the articles and turn FAKE/REAL into 0/1
@@ -14,6 +15,9 @@ print(f"Loaded {len(data)} articles")
 X_train, X_test, y_train, y_test, tokenizer = prepare_data(data)
 print(f"Training set: {X_train.shape}, test set: {X_test.shape}")
 
-# TODO step 6 (embeddings.py): build the GloVe embedding matrix
+# Step 6: look up a GloVe vector for every word in our vocabulary
+embedding_matrix, found = build_embedding_matrix(tokenizer.word_index, load_glove())
+print(f"Embedding matrix: {embedding_matrix.shape}, {found} of {len(tokenizer.word_index)} words found in GloVe")
+
 # TODO step 7 (model.py): build the model
 # TODO step 8: train with model.fit(), check test accuracy, save model + tokenizer to models/
