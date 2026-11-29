@@ -5,6 +5,7 @@ Each step lives in its own file; this script just calls them in order.
 """
 from data_loader import load_data
 from embeddings import build_embedding_matrix, load_glove
+from model import build_model
 from text_processing import prepare_data
 
 # Steps 1-2: load the articles and turn FAKE/REAL into 0/1
@@ -19,5 +20,8 @@ print(f"Training set: {X_train.shape}, test set: {X_test.shape}")
 embedding_matrix, found = build_embedding_matrix(tokenizer.word_index, load_glove())
 print(f"Embedding matrix: {embedding_matrix.shape}, {found} of {len(tokenizer.word_index)} words found in GloVe")
 
-# TODO step 7 (model.py): build the model
+# Step 7: build the Conv1D + LSTM network on top of the GloVe matrix
+model = build_model(embedding_matrix)
+model.summary()
+
 # TODO step 8: train with model.fit(), check test accuracy, save model + tokenizer to models/
