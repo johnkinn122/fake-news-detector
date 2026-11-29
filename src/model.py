@@ -1,12 +1,13 @@
 """Step 7: define the neural network.
 
-A headline flows through the layers top to bottom:
+An input (headline + start of the article, MAX_LENGTH = 500 words) flows
+through the layers top to bottom. Sizes in brackets are for headlines only (54 words):
 
-    54 word numbers
-      -> Embedding     each number becomes its 50 GloVe numbers   -> 54 x 50
+    500 word numbers
+      -> Embedding     each number becomes its 50 GloVe numbers   -> 500 x 50  (54 x 50)
       -> Dropout       randomly hides 20% of values while training
-      -> Conv1D        finds 5-word patterns ("breaking: you won't believe") -> 50 x 64
-      -> MaxPooling1D  keeps the strongest signal in each group of 4         -> 12 x 64
+      -> Conv1D        finds 5-word patterns ("breaking: you won't believe") -> 496 x 64  (50 x 64)
+      -> MaxPooling1D  keeps the strongest signal in each group of 4         -> 124 x 64  (12 x 64)
       -> LSTM          reads the patterns in order, remembers context        -> 64
       -> Dense         squeezes everything into one number from 0 to 1       -> 1
 

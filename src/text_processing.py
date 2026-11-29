@@ -11,7 +11,15 @@ from keras.src.legacy.preprocessing.text import Tokenizer  # Maps each word to a
 from keras.utils import pad_sequences  # Pads/cuts the number lists so all headlines have the same length
 from sklearn.model_selection import train_test_split  # Splits data into training and test sets
 
-from config import MAX_LENGTH, OOV_TOKEN, PADDING_TYPE, RANDOM_STATE, TEST_SIZE, TRUNC_TYPE
+from config import (
+    MAX_LENGTH,
+    OOV_TOKEN,
+    PADDING_TYPE,
+    RANDOM_STATE,
+    TEST_SIZE,
+    TRUNC_TYPE,
+    USE_ARTICLE_TEXT,
+)
 
 
 # --- Cleaning (added after step 8, raises GloVe coverage from 81.7% to about 93%) ---
@@ -104,9 +112,29 @@ def split_data(texts, labels):
     )
 
 
+# --- Choosing what the model reads ---
+def combine_text(title, text=""):
+    """Join a headline and its article into one input, headline first.
+
+    With truncating="post", anything past MAX_LENGTH words is cut from the
+    end, so the model always sees the headline and the start of the article.
+    """
+    if not USE_ARTICLE_TEXT or not isinstance(text, str):
+        return title
+    return f"{title}. {text}"
+
+
+def get_inputs(data):
+    """Return the list of input texts for every row of the DataFrame."""
+    return [combine_text(title, text) for title, text in zip(data["title"], data["text"])]
+
+
 # --- Steps 3-5 together ---
 def prepare_data(data):
     """Turn the loaded DataFrame into arrays the model can train on.
+
+    "Headlines" below means whatever get_inputs() returns: the headline alone,
+    or the headline plus article text when USE_ARTICLE_TEXT is True.
 
     1. Split the raw headlines first (step 5).
     2. Fit the tokenizer on the training headlines ONLY (step 3). If it also
@@ -120,7 +148,7 @@ def prepare_data(data):
     X = model inputs (padded headlines), y = answers (0 = FAKE, 1 = REAL).
     """
     train_texts, test_texts, y_train, y_test = split_data(
-        data["title"].tolist(), data["label"].to_numpy()
+        get_inputs(data), data["label"].to_numpy()
     )
 
     tokenizer = fit_tokenizer(train_texts)
