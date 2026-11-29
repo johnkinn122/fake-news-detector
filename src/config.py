@@ -25,4 +25,10 @@ RANDOM_STATE = 42  # Fixed seed so the shuffle/split is the same every run
 
 # --- Model and training (steps 6-8) ---
 EMBEDDING_DIM = 50  # Each word becomes a list of 50 numbers (matches glove.6B.50d)
-EPOCHS = 50  # How many times the model sees the whole training set
+EPOCHS = 50  # Most times the model may see the whole training set (early stopping can end sooner)
+BATCH_SIZE = 32  # Headlines per weight update (Keras default; the tutorial doesn't set it)
+VALIDATION_SPLIT = 0.1  # 10% of the TRAINING set is held out to watch for overfitting during training
+EARLY_STOPPING_PATIENCE = 5  # Stop if validation loss hasn't improved for this many epochs
+
+# What the model's 0/1 output means (LabelEncoder sorts alphabetically: FAKE=0, REAL=1)
+CLASS_NAMES = ["FAKE", "REAL"]
